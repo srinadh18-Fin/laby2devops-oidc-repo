@@ -5,12 +5,25 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      # TODO (Lab D2-02): Add permissions (id-token: write, contents: read),
-      # aws-actions/configure-aws-credentials@v4 with role-to-assume,
-      # and aws s3 cp README.md upload step.
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::786944814826:role/LabD2-02-GitHubActionsRole
+          aws-region: us-east-1
+
+      - name: Verify federated caller identity
+        run: aws sts get-caller-identity
+
+      - name: Upload test file to S3
+        run: aws s3 cp README.md s3://laby2devops-oidc-test-786944814826/test-upload.txt
